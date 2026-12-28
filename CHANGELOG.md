@@ -8,6 +8,34 @@ Pre-1.0 versions may break public API freely between minor versions; the `0.x` l
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-28 - `az` starts on Windows
+
+### Fixed
+
+- **The documented way to resolve `az` now works on Windows** ([#18](https://github.com/tamp-build/tamp-azure-cli/issues/18)). The README and the XML docs said `[NuGetPackage("az", UseSystemPath = true)]`. On Windows that finds the bash script `az` which the Azure CLI installs next to `az.cmd`, so every `AzureCli` call failed with "The specified executable is not a valid application for this OS platform" (error 193) before `az` started. Linux and macOS were not affected. The docs now show `AzureCli.FromPath()`.
+
+  **After upgrading, change your build script**: the new version cannot repair the old line. Replace
+
+  ```csharp
+  [NuGetPackage("az", UseSystemPath = true)] readonly Tool AzTool = null!;
+  ```
+
+  with
+
+  ```csharp
+  Tool AzTool => AzureCli.FromPath();
+  ```
+
+  `[FromPath("az")] readonly Tool AzTool = null!;` also works, and does so without an upgrade.
+
+### Added
+
+- **`AzureCli.FromPath()`** returns the `az` on `PATH` that the operating system can start: `az.exe`, `az.cmd` or `az.bat` on Windows, `az` on Linux and macOS. It throws an `InvalidOperationException` when there is none.
+
+### Changed
+
+- **`Tamp.Core` pinned to 1.21.2**, which moves YamlDotNet off a version with a high-severity advisory ([tamp#189](https://github.com/tamp-build/tamp/issues/189)).
+
 ## [0.2.0] - 2026-11-20 - .NET 11 in, .NET 8 and .NET 9 out
 
 ### Changed

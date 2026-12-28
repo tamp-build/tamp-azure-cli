@@ -39,14 +39,27 @@ ships incrementally and lives behind `AzureCli.Raw(...)` for now.
 for Zscaler-behind users. Pair with `SetEnv("SSL_CERT_FILE",
 "...")` for the proper-trust path.
 
+## Resolving `az`
+
+```csharp
+Tool AzTool => AzureCli.FromPath();
+```
+
+On Windows the Azure CLI installs `az.cmd` and, next to it, a bash script
+named `az`. `AzureCli.FromPath()` returns the one the operating system can
+start, on Windows, Linux and macOS, and looks for it when a target uses
+it. The attribute form `[FromPath("az")] readonly Tool AzTool = null!;`
+works too. **Do not use `[NuGetPackage("az", UseSystemPath = true)]`**: on
+Windows it finds the bash script, and every `az` call fails with "The
+specified executable is not a valid application for this OS platform".
+
 ## Quick example — WIF login + Flex Consumption listKeys
 
 ```csharp
 using Tamp;
 using Tamp.AzureCli.V2;
 
-[NuGetPackage("az", UseSystemPath = true)]
-readonly Tool AzTool = null!;
+Tool AzTool => AzureCli.FromPath();
 
 [Secret("WIF OIDC token", EnvironmentVariable = "AZURE_FEDERATED_TOKEN")]
 readonly Secret WifToken = null!;

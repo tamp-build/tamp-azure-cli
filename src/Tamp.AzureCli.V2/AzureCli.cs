@@ -2,15 +2,27 @@ namespace Tamp.AzureCli.V2;
 
 /// <summary>Facade for the Azure CLI (az) 2.x.</summary>
 /// <remarks>
-/// <para>Resolve via <c>[NuGetPackage(UseSystemPath = true)]</c>:</para>
+/// <para>Resolve the tool with <see cref="FromPath"/>, or with <c>[FromPath("az")]</c>:</para>
 /// <code>
-/// [NuGetPackage("az", UseSystemPath = true)]
-/// readonly Tool AzTool;
+/// Tool AzTool => AzureCli.FromPath();
 /// </code>
+/// <para>
+/// Do not use <c>[NuGetPackage("az", UseSystemPath = true)]</c>. On Windows it finds the bash script <c>az</c> that
+/// the Azure CLI installs next to <c>az.cmd</c>, and Windows cannot start that.
+/// </para>
 /// <para>The az binary is preinstalled on all three GitHub-hosted runner images.</para>
 /// </remarks>
 public static class AzureCli
 {
+    /// <summary>The <c>az</c> on <c>PATH</c>, in the form that this operating system can start.</summary>
+    /// <remarks>
+    /// On Windows that is <c>az.exe</c>, <c>az.cmd</c> or <c>az.bat</c>, in this order within a directory, and never
+    /// the bash script <c>az</c> that is installed next to them. On Linux and macOS it is <c>az</c>. Entries of
+    /// <c>PATH</c> that are not absolute are skipped.
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">There is no such file on <c>PATH</c>.</exception>
+    public static Tool FromPath() => AzLocator.FromPath();
+
     /// <summary><c>az login</c> — pick auth flow via <see cref="AzureCliLoginSettings.Mode"/>.</summary>
     public static CommandPlan Login(Tool tool, Action<AzureCliLoginSettings> configure)
     {
